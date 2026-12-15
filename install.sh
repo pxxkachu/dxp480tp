@@ -406,6 +406,21 @@ pacstrap -K /mnt \
 
 genfstab -U /mnt > /mnt/etc/fstab
 
+echo "== Verifying media mounts in fstab =="
+if ! grep -Eq "[[:space:]]${MEDIA_MOUNT}[[:space:]]" /mnt/etc/fstab; then
+  err_exit "fstab missing mount for ${MEDIA_MOUNT}. Check mounts under /mnt before reboot."
+fi
+if ! grep -Eq "[[:space:]]${MEDIA_MOUNT}/\\.snapshots[[:space:]]" /mnt/etc/fstab; then
+  err_exit "fstab missing mount for ${MEDIA_MOUNT}/.snapshots. Check mounts under /mnt before reboot."
+fi
+if ! grep -Eq "subvol=@media" /mnt/etc/fstab; then
+  err_exit "fstab missing subvol=@media for the data array."
+fi
+if ! grep -Eq "subvol=@snapshots" /mnt/etc/fstab; then
+  err_exit "fstab missing subvol=@snapshots for the data array."
+fi
+echo "  -> fstab contains ${MEDIA_MOUNT} (@media) and ${MEDIA_MOUNT}/.snapshots (@snapshots)"
+
 # ---- Chroot configuration ----
 echo "== Configuring system inside chroot =="
 if ! arch-chroot /mnt /bin/bash -euo pipefail <<EOF
