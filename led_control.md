@@ -16,7 +16,7 @@ The LED is controlled by an N76E003 MCU on the SMBus (Intel I801 adapter). Linux
 
 | Parameter | Value |
 |-----------|-------|
-| I2C bus | SMBus I801 adapter (`i2c-0` on most boots; can change — detect dynamically) |
+| I2C bus | SMBus I801 adapter (`i2c-0` on most boots, `i2c-16` has also been seen on this unit; the number can change — always detect dynamically) |
 | Chip address | `0x26` |
 | Identification | Reading register `0x5a` returns `0xa5`, `0x5b` returns `0xb5` |
 
@@ -90,7 +90,7 @@ If `i2cdetect -l` returns nothing, the `i2c-dev` module is not loaded:
 sudo modprobe i2c-dev
 ```
 
-If writes fail with `Error: Write failed`, the bus number is wrong. Some users report bus `1` instead of `0` — re-run `i2cdetect -l` and use whichever bus shows the `0x26` device.
+If writes fail with `Error: Write failed`, the bus number is wrong. The SMBus I801 adapter has shown up as `i2c-0`, `i2c-1`, and `i2c-16` — re-run `i2cdetect -l` and use whichever bus shows the `0x26` device.
 
 ---
 
@@ -104,6 +104,13 @@ sudo i2cset -y 0 0x26 0xa0 2 b   # white off
 sudo i2cset -y 0 0x26 0x51 0 b   # slow flash off
 sudo i2cset -y 0 0x26 0xb1 2 b   # white on
 sudo i2cset -y 0 0x26 0x50 2 b   # breathing
+```
+
+Solid white (minimal — two commands, no preset needed):
+
+```bash
+sudo i2cset -y 0 0x26 0xb1 2 b   # white on
+sudo i2cset -y 0 0x26 0x50 0 b   # solid on
 ```
 
 Fast-flashing red (shutdown state):
